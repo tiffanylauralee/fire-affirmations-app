@@ -1,0 +1,18 @@
+{
+  "name": "Tiffany Voice: Daily Affirmations",
+  "short_name": "Tiffany Voice",
+  "description": "Guided self-healing affirmations, calming audio, and a 60-second breathing reset.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e1b4b",
+  "theme_color": "#1e1b4b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
