@@ -1,8 +1,10 @@
 {
+  "id": "/fire-affirmations-app/",
   "name": "Tiffany Voice: Daily Affirmations",
   "short_name": "Tiffany Voice",
   "description": "Guided self-healing affirmations, calming audio, and a 60-second breathing reset.",
-  "start_url": "./index.html",
+  "start_url": "/fire-affirmations-app/index.html",
+  "scope": "/fire-affirmations-app/",
   "display": "standalone",
   "background_color": "#1e1b4b",
   "theme_color": "#1e1b4b",
@@ -12,7 +14,7 @@
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
