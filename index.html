@@ -1,3 +1,22 @@
+That explains the rejection immediately: your live GitHub Pages site is still serving your old Version Code 1 index.html, which looks like a basic single-page MP3 player with generic labels ("Affirmation 01"–"Affirmation 09") and an external Amazon author link in the footer.
+
+Why Amazon Rejected This Exact File
+
+1. Single-page website layout: Everything sits on one vertical scrolling card layout with an external footer link (amazon.com/author/...), which triggers Amazon's "simple website" / web-wrapper rejection.
+2. Generic track titles: Labels like Affirmation 01 through Affirmation 09 look like an unfinished template rather than a rich, curated app.
+3. No saved state or interactive depth: There are no tabs, no progress bar/scrubber, no favorites, no personal reflection/journal, and no streak tracking.
+
+Upgraded index.html (App-Style Multi-Tab Version)
+
+Replace your index.html on GitHub Pages with this upgraded single-file app. It keeps all your exact CloudFront audio files (greeting.mp3, affirmation_01.mp3–affirmation_09.mp3, goodbye.mp3) while adding:
+• Fixed bottom app navigation (Listen, Breathe, Journal & Saved) so it feels like a native Fire Tablet / Android app instead of a webpage
+• Interactive audio scrubber, time counter, and Auto-Play Session mode
+• Themed affirmation titles & mood/focus filter ("Take What Resonates" daily draw, Grounding, Self-Worth, Protection)
+• Saved Favorites (localStorage) + Daily Streak & Session Counter
+• Personal Reflection / "Take What Resonates" Note Pad saved on-device
+• Interactive 4-7-8 Guided Breathing Reset with customizable duration (1 min, 3 min, 5 min)
+• No outbound webpage links that pull the reviewer out of the app
+html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -273,3 +292,250 @@
       </div>
 
       <div class="card">
+Use code with caution.
+Take What Resonates • Reflection Pad
+
+Save Reflection
+
+
+🎧
+Listen
+
+
+🌀
+Breathe
+
+
+⭐
+Saved & Notes
+
+const BASE = "https://d395xot9dm10yg.cloudfront.net";
+const tracks = [
+{ id: 0, title: "Welcome & Sacred Opening", cat: "grounding", desc: "Center your energy before listening", file: "greeting.mp3" },
+{ id: 1, title: "Main Character Alignment", cat: "worth", desc: "Reclaim your focus and personal power", file: "affirmation_01.mp3" },
+{ id: 2, title: "Sacred Energy Protection", cat: "protection", desc: "Release what does not belong to you", file: "affirmation_02.mp3" },
+{ id: 3, title: "Deep Nervous System Peace", cat: "grounding", desc: "Anchor into stillness and safety", file: "affirmation_03.mp3" },
+{ id: 4, title: "Unshakeable Self-Trust", cat: "worth", desc: "Honor your intuition and discernment", file: "affirmation_04.mp3" },
+{ id: 5, title: "Hermit Mode Restoration", cat: "grounding", desc: "Rest without guilt and recharge", file: "affirmation_05.mp3" },
+{ id: 6, title: "Boundaries Without Apology", cat: "protection", desc: "Protect your peace and emotional space", file: "affirmation_06.mp3" },
+{ id: 7, title: "Healing Out Loud", cat: "worth", desc: "Step forward in authenticity and grace", file: "affirmation_07.mp3" },
+{ id: 8, title: "Clearing Heavy Attachments", cat: "protection", desc: "Detach from noise and spiritual drain", file: "affirmation_08.mp3" },
+{ id: 9, title: "Abundance & Divinely Guided Steps", cat: "worth", desc: "Welcome aligned opportunities", file: "affirmation_09.mp3" },
+{ id: 10, title: "Closing Blessing & Seal", cat: "grounding", desc: "Carry peace with you into your day", file: "goodbye.mp3" }
+];
+let currentIdx = -1;
+let currentFilter = "all";
+let autoNext = false;
+let favorites = JSON.parse(localStorage.getItem("tv_favs") || "[]");
+let notes = JSON.parse(localStorage.getItem("tv_notes") || "[]");
+let stats = JSON.parse(localStorage.getItem("tv_stats") || '{"sessions":0,"streak":1,"lastDay":""}');
+const player = document.getElementById("player");
+const statusText = document.getElementById("statusText");
+const trackSubtitle = document.getElementById("trackSubtitle");
+const trackCategory = document.getElementById("trackCategory");
+const seekBar = document.getElementById("seekBar");
+const curTime = document.getElementById("curTime");
+const durTime = document.getElementById("durTime");
+function updateStreak() {
+const today = new Date().toDateString();
+if (stats.lastDay !== today) {
+const yesterday = new Date(Date.now() - 86400000).toDateString();
+stats.streak = (stats.lastDay === yesterday) ? stats.streak + 1 : 1;
+stats.lastDay = today;
+localStorage.setItem("tv_stats", JSON.stringify(stats));
+}
+document.getElementById("statsPill").textContent = ${stats.sessions} Sessions \u2022 ${stats.streak}d Streak;
+}
+updateStreak();
+function switchTab(tab, btn) {
+document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+document.getElementById("tab-" + tab).classList.add("active");
+btn.classList.add("active");
+if (tab === "saved") { renderFavorites(); renderNotes(); }
+}
+function setFilter(cat, btn) {
+currentFilter = cat;
+document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+btn.classList.add("active");
+renderTracks();
+}
+function renderTracks() {
+const list = document.getElementById("trackList");
+list.innerHTML = "";
+tracks.filter(t => currentFilter === "all" || t.cat === currentFilter).forEach(t => {
+const isFav = favorites.includes(t.id);
+const row = document.createElement("div");
+row.className = "track-row" + (currentIdx === t.id ? " playing" : "");
+row.innerHTML = <div class="track-info" onclick="playTrack(${t.id})"> <strong>${t.title}</strong> <span>${t.desc}</span> </div> <button class="fav-btn" aria-label="Favorite" onclick="toggleFav(${t.id})">${isFav ? "\u2605" : "\u2606"}</button>;
+list.appendChild(row);
+});
+}
+function renderFavorites() {
+const favList = document.getElementById("favList");
+const saved = tracks.filter(t => favorites.includes(t.id));
+if (!saved.length) {
+favList.innerHTML = 'Tap the star (\u2606) next to any affirmation in Listen to save it here.';
+return;
+}
+favList.innerHTML = "";
+saved.forEach(t => {
+const row = document.createElement("div");
+row.className = "track-row";
+row.innerHTML = <div class="track-info" onclick="playTrack(${t.id}); switchTab('listen', document.querySelectorAll('.nav-item')[0]);"> <strong>${t.title}</strong> <span>${t.desc}</span> </div> <button class="fav-btn" onclick="toggleFav(${t.id}); renderFavorites();">\u2605</button>;
+favList.appendChild(row);
+});
+}
+function toggleFav(id) {
+favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
+localStorage.setItem("tv_favs", JSON.stringify(favorites));
+renderTracks();
+}
+function playTrack(id) {
+currentIdx = id;
+const t = tracks[id];
+player.src = BASE + "/" + t.file;
+trackCategory.textContent = t.cat.toUpperCase();
+statusText.textContent = t.title;
+trackSubtitle.textContent = t.desc;
+renderTracks();
+player.play().catch(() => {
+statusText.textContent = "Tap Play to start: " + t.title;
+});
+}
+function playRandom() {
+const id = Math.floor(Math.random() * 9) + 1;
+playTrack(id);
+}
+function togglePlay() {
+if (currentIdx === -1) return playRandom();
+player.paused ? player.play() : player.pause();
+}
+function toggleAutoNext() {
+autoNext = !autoNext;
+const btn = document.getElementById("autoBtn");
+btn.textContent = "Session Flow: " + (autoNext ? "On" : "Off");
+btn.classList.toggle("pill-active", autoNext);
+}
+function fmt(sec) {
+if (!isFinite(sec)) return "0:00";
+const m = Math.floor(sec / 60);
+const s = Math.floor(sec % 60).toString().padStart(2, "0");
+return ${m}:${s};
+}
+player.addEventListener("timeupdate", () => {
+if (player.duration) {
+seekBar.max = Math.floor(player.duration);
+seekBar.value = Math.floor(player.currentTime);
+curTime.textContent = fmt(player.currentTime);
+durTime.textContent = fmt(player.duration);
+}
+});
+seekBar.addEventListener("input", () => { player.currentTime = seekBar.value; });
+player.addEventListener("ended", () => {
+stats.sessions += 1;
+localStorage.setItem("tv_stats", JSON.stringify(stats));
+updateStreak();
+if (autoNext && currentIdx < tracks.length - 1) {
+playTrack(currentIdx + 1);
+}
+});
+/* 4-7-8 Breathing Timer */
+let breathTarget = 60;
+let breathTimer = null;
+function setBreathDuration(sec, btn) {
+if (breathTimer) toggleBreathing();
+breathTarget = sec;
+document.querySelectorAll("#tab-breathe .controls button").forEach(b => b.classList.remove("pill-active"));
+btn.classList.add("pill-active");
+}
+function toggleBreathing() {
+const circle = document.getElementById("breathCircle");
+const phaseEl = document.getElementById("breathPhase");
+const countEl = document.getElementById("breathCount");
+const btn = document.getElementById("breathBtn");
+if (breathTimer) {
+clearInterval(breathTimer);
+breathTimer = null;
+circle.className = "breath-circle";
+phaseEl.textContent = "Ready";
+countEl.textContent = "Tap Start Below";
+btn.textContent = "Start Calming Reset";
+return;
+}
+let elapsed = 0;
+btn.textContent = "Stop Reset";
+const tick = () => {
+if (elapsed >= breathTarget) {
+clearInterval(breathTimer);
+breathTimer = null;
+circle.className = "breath-circle";
+phaseEl.textContent = "Complete";
+countEl.textContent = "Peace restored";
+btn.textContent = "Start Calming Reset";
+stats.sessions += 1;
+localStorage.setItem("tv_stats", JSON.stringify(stats));
+updateStreak();
+return;
+}
+const cycle = elapsed % 19; // 4 inhale + 7 hold + 8 exhale
+const rem = breathTarget - elapsed;
+if (cycle < 4) {
+circle.className = "breath-circle inhale";
+phaseEl.textContent = Inhale (${4 - cycle}s);
+} else if (cycle < 11) {
+circle.className = "breath-circle hold";
+phaseEl.textContent = Hold (${11 - cycle}s);
+} else {
+circle.className = "breath-circle exhale";
+phaseEl.textContent = Exhale (${19 - cycle}s);
+}
+countEl.textContent = ${rem}s remaining;
+elapsed++;
+};
+tick();
+breathTimer = setInterval(tick, 1000);
+}
+/* Reflection Notes */
+function saveNote() {
+const input = document.getElementById("noteInput");
+const text = input.value.trim();
+if (!text) return;
+notes.unshift({ date: new Date().toLocaleDateString(), text });
+localStorage.setItem("tv_notes", JSON.stringify(notes));
+input.value = "";
+renderNotes();
+}
+function deleteNote(idx) {
+notes.splice(idx, 1);
+localStorage.setItem("tv_notes", JSON.stringify(notes));
+renderNotes();
+}
+function renderNotes() {
+const box = document.getElementById("notesList");
+box.innerHTML = "";
+notes.forEach((n, idx) => {
+const div = document.createElement("div");
+div.className = "note-item";
+div.innerHTML = <div><small>${n.date}</small><p>${n.text.replace(/</g, "&lt;")}</p></div> <button class="secondary" style="padding:4px 9px;font-size:0.75rem;" onclick="deleteNote(${idx})">Delete</button>;
+box.appendChild(div);
+});
+}
+renderTracks();
+if ("serviceWorker" in navigator) {
+navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+
+
+
+### Exact Deployment Checklist Before Resubmitting
+1. **Replace `index.html` in your `fire-affirmations-app` GitHub repo** and commit the change.
+2. **Bump your cache version in `sw.js`** (e.g., change `v1` to `v2`) so devices and PWABuilder don't pull the old cached page.
+3. **Verify in Incognito** at `https://tiffanylauralee.github.io/fire-affirmations-app/` that you see the 3 bottom tabs (`Listen`, `Breathe`, `Saved & Notes`) and the streak counter at the top.
+4. **Repackage in PWABuilder as Version Code `2`** (keep the same package ID `com.tiffanylauralee.tiffanyvoice` and signing keystore) and upload the new build + fresh screenshots of all three tabs to the Amazon Developer Console.
+
+<FollowUp>
+Would you like me to:
+* **Check your `sw.js` and `manifest.json`** (paste them here so we can verify offline caching and PWA display mode)
+* **Write your Version Code 2 Release Notes & Store Description** (highlighting the interactive 4-7-8 reset, streak tracker, and reflection pad for the Amazon reviewer)
+</FollowUp>
