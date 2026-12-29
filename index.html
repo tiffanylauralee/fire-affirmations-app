@@ -1,1 +1,275 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Tiffany Voice: Daily Affirmations</title><link rel="manifest" href="manifest.json"/><meta name="theme-color" content="#1e1b4b"/><style>*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}body{margin:0;padding:24px;background:linear-gradient(160deg,#1e1b4b 0%,#312e81 100%);color:#f8fafc;min-height:100vh;display:flex;flex-direction:column;align-items:center}.container{max-width:720px;width:100%}header{text-align:center;margin-bottom:24px}h1{margin:0 0 8px;font-size:1.9rem;color:#fde68a}p.sub{margin:0;color:#c7d2fe;font-size:1rem}.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:20px;margin-bottom:20px}.now-playing{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.track-label{font-size:1.2rem;font-weight:600;color:#fef3c7}.controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}button{background:#f59e0b;color:#1e1b4b;border:none;padding:12px 20px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer}button.secondary{background:rgba(255,255,255,.16);color:#f8fafc}button.active-track{background:#fde68a;color:#1e1b4b;box-shadow:0 0 0 3px #f59e0b}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.breath-box{text-align:center}.breath-circle{width:110px;height:110px;border-radius:50%;background:rgba(253,230,138,.2);border:3px solid #fde68a;margin:14px auto;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;transition:transform 4s ease-in-out}.inhale{transform:scale(1.25)}.exhale{transform:scale(.9)}footer{text-align:center;font-size:.9rem;color:#a5b4fc;margin-top:12px}footer a{color:#fde68a;text-decoration:none}</style></head><body><div class="container"><header><h1>Tiffany Voice</h1><p class="sub">Self-Healing Affirmations &amp; Calming Breath Reset</p></header><div class="card now-playing"><div class="track-label" id="statusText">Select a track to begin</div><audio id="player" preload="none"></audio><div class="controls"><button onclick="playRandom()">Play Random Affirmation</button><button class="secondary" onclick="togglePlay()">Pause / Resume</button><button class="secondary" onclick="toggleLoop()" id="loopBtn">Loop: Off</button></div></div><div class="card"><h2 style="margin-top:0;font-size:1.15rem;color:#fde68a">Affirmation Library</h2><div class="grid" id="trackGrid"></div></div><div class="card breath-box"><h2 style="margin-top:0;font-size:1.15rem;color:#fde68a">60-Second Peace Reset</h2><div class="breath-circle" id="breathCircle">Ready</div><button class="secondary" onclick="startBreathing()" id="breathBtn">Start 1-Minute Breath</button></div><footer>By Tiffany Laura Lee &bull; <a href="https://amazon.com/author/tiffanylauraleebooks.com" target="_blank" rel="noopener">Self-Healing Books</a></footer></div><script>const BASE="https://d395xot9dm10yg.cloudfront.net";const tracks=[{title:"Welcome Greeting",file:"greeting.mp3"},{title:"Affirmation 01",file:"affirmation_01.mp3"},{title:"Affirmation 02",file:"affirmation_02.mp3"},{title:"Affirmation 03",file:"affirmation_03.mp3"},{title:"Affirmation 04",file:"affirmation_04.mp3"},{title:"Affirmation 05",file:"affirmation_05.mp3"},{title:"Affirmation 06",file:"affirmation_06.mp3"},{title:"Affirmation 07",file:"affirmation_07.mp3"},{title:"Affirmation 08",file:"affirmation_08.mp3"},{title:"Affirmation 09",file:"affirmation_09.mp3"},{title:"Closing Blessing",file:"goodbye.mp3"}];const player=document.getElementById("player"),statusText=document.getElementById("statusText"),grid=document.getElementById("trackGrid");let loopEnabled=false;tracks.forEach((t,i)=>{const b=document.createElement("button");b.className="secondary";b.textContent=t.title;b.id="btn-"+i;b.onclick=()=>playTrack(i);grid.appendChild(b)});function playTrack(i){document.querySelectorAll("#trackGrid button").forEach(b=>b.classList.remove("active-track"));const a=document.getElementById("btn-"+i);if(a)a.classList.add("active-track");const t=tracks[i];player.src=BASE+"/"+t.file;player.loop=loopEnabled;statusText.textContent="Playing: "+t.title;player.play().catch(()=>statusText.textContent="Tap Resume to play: "+t.title)}function playRandom(){playTrack(Math.floor(Math.random()*9)+1)}function togglePlay(){if(!player.src)return playRandom();player.paused?player.play():player.pause()}function toggleLoop(){loopEnabled=!loopEnabled;player.loop=loopEnabled;document.getElementById("loopBtn").textContent="Loop: "+(loopEnabled?"On":"Off")}let breathTimer=null;function startBreathing(){if(breathTimer){clearInterval(breathTimer);breathTimer=null;document.getElementById("breathCircle").textContent="Ready";document.getElementById("breathCircle").className="breath-circle";document.getElementById("breathBtn").textContent="Start 1-Minute Breath";return}let s=60;const c=document.getElementById("breathCircle");document.getElementById("breathBtn").textContent="Stop Reset";const tick=()=>{if(s<=0){clearInterval(breathTimer);breathTimer=null;c.textContent="Complete";c.className="breath-circle";document.getElementById("breathBtn").textContent="Start 1-Minute Breath";return}const p=(60-s)%8;c.textContent=(p<4?"Inhale (":"Exhale (")+s+"s)";c.className="breath-circle "+(p<4?"inhale":"exhale");s--};tick();breathTimer=setInterval(tick,1000)}if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tiffany Voice: Daily Affirmations</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <style>
+    :root {
+      --bg-dark: #13112e;
+      --bg-card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.14);
+      --gold: #fde68a;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #c7d2fe;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 16px 16px 92px;
+      background: linear-gradient(165deg, #13112e 0%, #262262 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .app-shell { max-width: 720px; width: 100%; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 1.45rem; color: var(--gold); }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .streak-pill {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid var(--amber);
+      color: var(--gold);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: right;
+    }
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .card-title { margin: 0 0 10px; font-size: 1.05rem; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
+
+    /* Player */
+    .now-playing { text-align: center; }
+    .track-badge { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber); font-weight: 700; }
+    .track-label { font-size: 1.25rem; font-weight: 700; color: #fff; margin: 6px 0 4px; }
+    .track-theme { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+
+    .progress-wrap { width: 100%; margin: 10px 0 14px; }
+    input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+    .time-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    button {
+      background: var(--amber);
+      color: #13112e;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button.secondary { background: rgba(255, 255, 255, 0.14); color: var(--text); }
+    button.pill-active { background: var(--gold); color: #13112e; }
+
+    /* Filter chips */
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--gold); color: #13112e; }
+
+    /* Track list */
+    .track-list { display: flex; flex-direction: column; gap: 8px; }
+    .track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid transparent;
+    }
+    .track-row.playing { border-color: var(--amber); background: rgba(245, 158, 11, 0.14); }
+    .track-info { flex: 1; text-align: left; cursor: pointer; }
+    .track-info strong { display: block; font-size: 0.96rem; color: #fff; }
+    .track-info span { font-size: 0.8rem; color: var(--muted); }
+    .fav-btn {
+      background: transparent;
+      color: var(--gold);
+      font-size: 1.25rem;
+      padding: 6px 10px;
+    }
+
+    /* Breathing */
+    .breath-box { text-align: center; }
+    .breath-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253,230,138,0.28) 0%, rgba(245,158,11,0.08) 100%);
+      border: 3px solid var(--gold);
+      margin: 22px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      transition: transform 4s ease-in-out, box-shadow 4s ease-in-out;
+    }
+    .breath-phase { font-size: 1.15rem; color: #fff; }
+    .breath-count { font-size: 0.9rem; color: var(--gold); margin-top: 4px; }
+    .inhale { transform: scale(1.25); box-shadow: 0 0 28px rgba(253, 230, 138, 0.35); }
+    .hold { transform: scale(1.25); box-shadow: 0 0 36px rgba(245, 158, 11, 0.45); }
+    .exhale { transform: scale(0.88); box-shadow: none; }
+
+    /* Journal */
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      padding: 12px;
+      font-size: 0.95rem;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    .note-item {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .note-item small { display: block; color: var(--gold); font-size: 0.75rem; margin-bottom: 4px; }
+    .note-item p { margin: 0; font-size: 0.92rem; line-height: 1.4; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #100e26;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 12px;
+      z-index: 100;
+    }
+    .nav-item {
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      padding: 6px 16px;
+      border-radius: 10px;
+    }
+    .nav-item.active { color: var(--gold); background: rgba(253, 230, 138, 0.1); }
+    .nav-icon { font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <h1>Tiffany Voice</h1>
+        <p>Self-Healing Affirmations &amp; Peace Reset</p>
+      </div>
+      <div class="streak-pill" id="statsPill">0 Sessions &bull; 1d Streak</div>
+    </header>
+
+    <!-- TAB 1: LISTEN -->
+    <section id="tab-listen" class="view active">
+      <div class="card now-playing">
+        <div class="track-badge" id="trackCategory">Guided Audio</div>
+        <div class="track-label" id="statusText">Tap a Track or Daily Draw</div>
+        <div class="track-theme" id="trackSubtitle">Take what resonates with your spirit today</div>
+        <audio id="player" preload="metadata"></audio>
+
+        <div class="progress-wrap">
+          <input type="range" id="seekBar" value="0" min="0" max="100" step="1" />
+          <div class="time-row">
+            <span id="curTime">0:00</span>
+            <span id="durTime">0:00</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button onclick="playRandom()">&#10024; Take What Resonates</button>
+          <button class="secondary" onclick="togglePlay()" id="playPauseBtn">Play / Pause</button>
+          <button class="secondary" onclick="toggleAutoNext()" id="autoBtn">Session Flow: Off</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Affirmation Library</h2>
+        <div class="chips" id="filterChips">
+          <button class="chip active" onclick="setFilter('all', this)">All Tracks</button>
+          <button class="chip" onclick="setFilter('grounding', this)">Grounding</button>
+          <button class="chip" onclick="setFilter('worth', this)">Self-Worth</button>
+          <button class="chip" onclick="setFilter('protection', this)">Energy Protection</button>
+        </div>
+        <div class="track-list" id="trackList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BREATHE -->
+    <section id="tab-breathe" class="view">
+      <div class="card breath-box">
+        <h2 class="card-title" style="justify-content:center;">4-7-8 Nervous System Reset</h2>
+        <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">Inhale 4s &bull; Hold 7s &bull; Exhale 8s</p>
+
+        <div class="controls" style="margin-bottom:8px;">
+          <button class="secondary pill-active" onclick="setBreathDuration(60, this)">1 Min</button>
+          <button class="secondary" onclick="setBreathDuration(180, this)">3 Min</button>
+          <button class="secondary" onclick="setBreathDuration(300, this)">5 Min</button>
+        </div>
+
+        <div class="breath-circle" id="breathCircle">
+          <div class="breath-phase" id="breathPhase">Ready</div>
+          <div class="breath-count" id="breathCount">Tap Start Below</div>
+        </div>
+
+        <button onclick="toggleBreathing()" id="breathBtn">Start Calming Reset</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: SAVED & JOURNAL -->
+    <section id="tab-saved" class="view">
+      <div class="card">
+        <h2 class="card-title">Saved Favorite Tracks</h2>
+        <div class="track-list" id="favList"></div>
+      </div>
+
+      <div class="card">
