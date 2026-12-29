@@ -1,21 +1,8 @@
-That explains the rejection immediately: your live GitHub Pages site is still serving your old Version Code 1 index.html, which looks like a basic single-page MP3 player with generic labels ("Affirmation 01"–"Affirmation 09") and an external Amazon author link in the footer.
+Here is the complete, unbroken index.html with the Reflection Pad, mood filters, "Take What Resonates" daily draw, 4-7-8 breathing timer, and 3-tab bottom navigation cleanly assembled—without the missing tags or broken quotes from that partial copy-paste.
 
-Why Amazon Rejected This Exact File
+Complete Upgraded index.html (Ready to Copy & Commit)
 
-1. Single-page website layout: Everything sits on one vertical scrolling card layout with an external footer link (amazon.com/author/...), which triggers Amazon's "simple website" / web-wrapper rejection.
-2. Generic track titles: Labels like Affirmation 01 through Affirmation 09 look like an unfinished template rather than a rich, curated app.
-3. No saved state or interactive depth: There are no tabs, no progress bar/scrubber, no favorites, no personal reflection/journal, and no streak tracking.
-
-Upgraded index.html (App-Style Multi-Tab Version)
-
-Replace your index.html on GitHub Pages with this upgraded single-file app. It keeps all your exact CloudFront audio files (greeting.mp3, affirmation_01.mp3–affirmation_09.mp3, goodbye.mp3) while adding:
-• Fixed bottom app navigation (Listen, Breathe, Journal & Saved) so it feels like a native Fire Tablet / Android app instead of a webpage
-• Interactive audio scrubber, time counter, and Auto-Play Session mode
-• Themed affirmation titles & mood/focus filter ("Take What Resonates" daily draw, Grounding, Self-Worth, Protection)
-• Saved Favorites (localStorage) + Daily Streak & Session Counter
-• Personal Reflection / "Take What Resonates" Note Pad saved on-device
-• Interactive 4-7-8 Guided Breathing Reset with customizable duration (1 min, 3 min, 5 min)
-• No outbound webpage links that pull the reviewer out of the app
+Copy the entire block below and paste it into index.html in your tiffanylauralee/fire-affirmations-app repository on GitHub:
 html
 <!DOCTYPE html>
 <html lang="en">
@@ -24,104 +11,98 @@ html
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Tiffany Voice: Daily Affirmations</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1e1b4b" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <meta name="theme-color" content="#141132" />
   <style>
     :root {
-      --bg-dark: #13112e;
-      --bg-card: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.14);
-      --gold: #fde68a;
-      --amber: #f59e0b;
-      --text: #f8fafc;
-      --muted: #c7d2fe;
+      --bg-primary: #141132;
+      --bg-surface: rgba(255, 255, 255, 0.08);
+      --line: rgba(255, 255, 255, 0.15);
+      --accent-gold: #fde68a;
+      --accent-amber: #f59e0b;
+      --ink: #f8fafc;
+      --ink-soft: #c7d2fe;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 16px 16px 92px;
-      background: linear-gradient(165deg, #13112e 0%, #262262 100%);
-      color: var(--text);
+      padding: 16px 16px 94px;
+      background: linear-gradient(160deg, #141132 0%, #292468 100%);
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
-    .app-shell { max-width: 720px; width: 100%; }
+    .container { max-width: 700px; width: 100%; }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 16px;
       padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--line);
     }
-    .brand h1 { margin: 0; font-size: 1.45rem; color: var(--gold); }
-    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
-    .streak-pill {
+    .title-area h1 { margin: 0; font-size: 1.45rem; color: var(--accent-gold); }
+    .title-area p { margin: 3px 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+    .badge-streak {
       background: rgba(245, 158, 11, 0.18);
-      border: 1px solid var(--amber);
-      color: var(--gold);
+      border: 1px solid var(--accent-amber);
+      color: var(--accent-gold);
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 700;
-      text-align: right;
     }
-    .view { display: none; animation: fadeIn 0.2s ease; }
-    .view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .panel { display: none; }
+    .panel.active { display: block; animation: appear 0.2s ease; }
+    @keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+    .box {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
       border-radius: 18px;
       padding: 18px;
       margin-bottom: 16px;
-      backdrop-filter: blur(8px);
     }
-    .card-title { margin: 0 0 10px; font-size: 1.05rem; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
+    .box h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent-gold); }
 
-    /* Player */
-    .now-playing { text-align: center; }
-    .track-badge { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber); font-weight: 700; }
-    .track-label { font-size: 1.25rem; font-weight: 700; color: #fff; margin: 6px 0 4px; }
-    .track-theme { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    .player-deck { text-align: center; }
+    .cat-tag { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-amber); font-weight: 700; }
+    .now-title { font-size: 1.25rem; font-weight: 700; margin: 6px 0 4px; }
+    .now-desc { font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 14px; }
 
-    .progress-wrap { width: 100%; margin: 10px 0 14px; }
-    input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
-    .time-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .scrubber-box { width: 100%; margin: 10px 0 14px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-amber); cursor: pointer; }
+    .clock-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--ink-soft); margin-top: 4px; }
 
-    .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .btn-group { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
     button {
-      background: var(--amber);
-      color: #13112e;
+      background: var(--accent-amber);
+      color: #141132;
       border: none;
       padding: 11px 16px;
       border-radius: 12px;
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
     }
-    button:active { transform: scale(0.97); }
-    button.secondary { background: rgba(255, 255, 255, 0.14); color: var(--text); }
-    button.pill-active { background: var(--gold); color: #13112e; }
+    button.alt { background: rgba(255, 255, 255, 0.14); color: var(--ink); }
+    button.selected { background: var(--accent-gold); color: #141132; }
 
-    /* Filter chips */
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
-    .chip {
+    .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .tag-btn {
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.82rem;
       background: rgba(255, 255, 255, 0.1);
-      color: var(--muted);
+      color: var(--ink-soft);
       white-space: nowrap;
     }
-    .chip.active { background: var(--gold); color: #13112e; }
+    .tag-btn.active { background: var(--accent-gold); color: #141132; }
 
-    /* Track list */
-    .track-list { display: flex; flex-direction: column; gap: 8px; }
-    .track-row {
+    .items-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .audio-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -131,25 +112,19 @@ html
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid transparent;
     }
-    .track-row.playing { border-color: var(--amber); background: rgba(245, 158, 11, 0.14); }
-    .track-info { flex: 1; text-align: left; cursor: pointer; }
-    .track-info strong { display: block; font-size: 0.96rem; color: #fff; }
-    .track-info span { font-size: 0.8rem; color: var(--muted); }
-    .fav-btn {
-      background: transparent;
-      color: var(--gold);
-      font-size: 1.25rem;
-      padding: 6px 10px;
-    }
+    .audio-row.active-track { border-color: var(--accent-amber); background: rgba(245, 158, 11, 0.14); }
+    .audio-meta { flex: 1; text-align: left; cursor: pointer; }
+    .audio-meta strong { display: block; font-size: 0.96rem; }
+    .audio-meta span { font-size: 0.8rem; color: var(--ink-soft); }
+    .star-btn { background: transparent; color: var(--accent-gold); font-size: 1.25rem; padding: 6px 10px; }
 
-    /* Breathing */
-    .breath-box { text-align: center; }
-    .breath-circle {
-      width: 150px;
-      height: 150px;
+    .breath-center { text-align: center; }
+    .orb {
+      width: 155px;
+      height: 155px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(253,230,138,0.28) 0%, rgba(245,158,11,0.08) 100%);
-      border: 3px solid var(--gold);
+      border: 3px solid var(--accent-gold);
       margin: 22px auto;
       display: flex;
       flex-direction: column;
@@ -158,26 +133,25 @@ html
       font-weight: 700;
       transition: transform 4s ease-in-out, box-shadow 4s ease-in-out;
     }
-    .breath-phase { font-size: 1.15rem; color: #fff; }
-    .breath-count { font-size: 0.9rem; color: var(--gold); margin-top: 4px; }
-    .inhale { transform: scale(1.25); box-shadow: 0 0 28px rgba(253, 230, 138, 0.35); }
-    .hold { transform: scale(1.25); box-shadow: 0 0 36px rgba(245, 158, 11, 0.45); }
-    .exhale { transform: scale(0.88); box-shadow: none; }
+    .orb-phase { font-size: 1.15rem; }
+    .orb-timer { font-size: 0.9rem; color: var(--accent-gold); margin-top: 4px; }
+    .expand { transform: scale(1.25); box-shadow: 0 0 28px rgba(253, 230, 138, 0.35); }
+    .pause-orb { transform: scale(1.25); box-shadow: 0 0 36px rgba(245, 158, 11, 0.45); }
+    .contract { transform: scale(0.88); box-shadow: none; }
 
-    /* Journal */
     textarea {
       width: 100%;
-      min-height: 110px;
+      min-height: 105px;
       border-radius: 12px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       background: rgba(0, 0, 0, 0.25);
-      color: #fff;
+      color: var(--ink);
       padding: 12px;
       font-size: 0.95rem;
       resize: vertical;
       margin-bottom: 10px;
     }
-    .note-item {
+    .entry-card {
       padding: 12px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.06);
@@ -187,25 +161,24 @@ html
       align-items: flex-start;
       gap: 10px;
     }
-    .note-item small { display: block; color: var(--gold); font-size: 0.75rem; margin-bottom: 4px; }
-    .note-item p { margin: 0; font-size: 0.92rem; line-height: 1.4; }
+    .entry-card small { display: block; color: var(--accent-gold); font-size: 0.75rem; margin-bottom: 4px; }
+    .entry-card p { margin: 0; font-size: 0.92rem; line-height: 1.4; }
 
-    /* Bottom Navigation */
-    .bottom-nav {
+    .tab-bar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: #100e26;
-      border-top: 1px solid var(--border);
+      background: #0f0c24;
+      border-top: 1px solid var(--line);
       display: flex;
       justify-content: space-around;
       padding: 8px 0 12px;
       z-index: 100;
     }
-    .nav-item {
+    .tab-btn {
       background: transparent;
-      color: var(--muted);
+      color: var(--ink-soft);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -214,90 +187,95 @@ html
       padding: 6px 16px;
       border-radius: 10px;
     }
-    .nav-item.active { color: var(--gold); background: rgba(253, 230, 138, 0.1); }
-    .nav-icon { font-size: 1.2rem; }
+    .tab-btn.active { color: var(--accent-gold); background: rgba(253, 230, 138, 0.1); }
+    .tab-emoji { font-size: 1.2rem; }
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="container">
     <header>
-      <div class="brand">
+      <div class="title-area">
         <h1>Tiffany Voice</h1>
-        <p>Self-Healing Affirmations &amp; Peace Reset</p>
+        <p>Daily Affirmations &amp; Peace Reset</p>
       </div>
-      <div class="streak-pill" id="statsPill">0 Sessions &bull; 1d Streak</div>
+      <div class="badge-streak" id="streakBadge">0 Sessions &bull; 1d Streak</div>
     </header>
 
-    <!-- TAB 1: LISTEN -->
-    <section id="tab-listen" class="view active">
-      <div class="card now-playing">
-        <div class="track-badge" id="trackCategory">Guided Audio</div>
-        <div class="track-label" id="statusText">Tap a Track or Daily Draw</div>
-        <div class="track-theme" id="trackSubtitle">Take what resonates with your spirit today</div>
-        <audio id="player" preload="metadata"></audio>
+    <!-- LISTEN TAB -->
+    <section id="view-listen" class="panel active">
+      <div class="box player-deck">
+        <div class="cat-tag" id="nowCat">Guided Audio</div>
+        <div class="now-title" id="nowTitle">Tap a Track or Daily Draw</div>
+        <div class="now-desc" id="nowDesc">Take what resonates with your spirit today</div>
+        <audio id="audioDeck" preload="metadata"></audio>
 
-        <div class="progress-wrap">
-          <input type="range" id="seekBar" value="0" min="0" max="100" step="1" />
-          <div class="time-row">
-            <span id="curTime">0:00</span>
-            <span id="durTime">0:00</span>
+        <div class="scrubber-box">
+          <input type="range" id="scrubber" value="0" min="0" max="100" step="1" />
+          <div class="clock-row">
+            <span id="elapsedLabel">0:00</span>
+            <span id="totalLabel">0:00</span>
           </div>
         </div>
 
-        <div class="controls">
-          <button onclick="playRandom()">&#10024; Take What Resonates</button>
-          <button class="secondary" onclick="togglePlay()" id="playPauseBtn">Play / Pause</button>
-          <button class="secondary" onclick="toggleAutoNext()" id="autoBtn">Session Flow: Off</button>
+        <div class="btn-group">
+          <button onclick="pickRandomTrack()">✨ Take What Resonates</button>
+          <button class="alt" onclick="toggleAudio()">Play / Pause</button>
+          <button class="alt" onclick="toggleFlow()" id="flowBtn">Session Flow: Off</button>
         </div>
       </div>
 
-      <div class="card">
-        <h2 class="card-title">Affirmation Library</h2>
-        <div class="chips" id="filterChips">
-          <button class="chip active" onclick="setFilter('all', this)">All Tracks</button>
-          <button class="chip" onclick="setFilter('grounding', this)">Grounding</button>
-          <button class="chip" onclick="setFilter('worth', this)">Self-Worth</button>
-          <button class="chip" onclick="setFilter('protection', this)">Energy Protection</button>
+      <div class="box">
+        <h2>Affirmation Library</h2>
+        <div class="filter-bar">
+          <button class="tag-btn active" onclick="filterCategory('all', this)">All Tracks</button>
+          <button class="tag-btn" onclick="filterCategory('grounding', this)">Grounding</button>
+          <button class="tag-btn" onclick="filterCategory('worth', this)">Self-Worth</button>
+          <button class="tag-btn" onclick="filterCategory('protection', this)">Protection</button>
         </div>
-        <div class="track-list" id="trackList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: BREATHE -->
-    <section id="tab-breathe" class="view">
-      <div class="card breath-box">
-        <h2 class="card-title" style="justify-content:center;">4-7-8 Nervous System Reset</h2>
-        <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">Inhale 4s &bull; Hold 7s &bull; Exhale 8s</p>
-
-        <div class="controls" style="margin-bottom:8px;">
-          <button class="secondary pill-active" onclick="setBreathDuration(60, this)">1 Min</button>
-          <button class="secondary" onclick="setBreathDuration(180, this)">3 Min</button>
-          <button class="secondary" onclick="setBreathDuration(300, this)">5 Min</button>
-        </div>
-
-        <div class="breath-circle" id="breathCircle">
-          <div class="breath-phase" id="breathPhase">Ready</div>
-          <div class="breath-count" id="breathCount">Tap Start Below</div>
-        </div>
-
-        <button onclick="toggleBreathing()" id="breathBtn">Start Calming Reset</button>
+        <div class="items-wrap" id="libraryContainer"></div>
       </div>
     </section>
 
-    <!-- TAB 3: SAVED & JOURNAL -->
-    <section id="tab-saved" class="view">
-      <div class="card">
-        <h2 class="card-title">Saved Favorite Tracks</h2>
-        <div class="track-list" id="favList"></div>
+    <!-- BREATHE TAB -->
+    <section id="view-breathe" class="panel">
+      <div class="box breath-center">
+        <h2>4-7-8 Nervous System Reset</h2>
+        <p style="color:var(--ink-soft);font-size:0.9rem;margin-top:0;">Inhale 4s &bull; Hold 7s &bull; Exhale 8s</p>
+
+        <div class="btn-group" style="margin-bottom:8px;">
+          <button class="alt selected" onclick="chooseDuration(60, this)">1 Min</button>
+          <button class="alt" onclick="chooseDuration(180, this)">3 Min</button>
+          <button class="alt" onclick="chooseDuration(300, this)">5 Min</button>
+        </div>
+
+        <div class="orb" id="breathOrb">
+          <div class="orb-phase" id="orbPhase">Ready</div>
+          <div class="orb-timer" id="orbTimer">Tap Start Below</div>
+        </div>
+
+        <button onclick="toggleReset()" id="resetBtn">Start Calming Reset</button>
+      </div>
+    </section>
+
+    <!-- SAVED & JOURNAL TAB -->
+    <section id="view-saved" class="panel">
+      <div class="box">
+        <h2>Saved Favorite Tracks</h2>
+        <div class="items-wrap" id="savedContainer"></div>
       </div>
 
-      <div class="card">
+      <div class="box">
+        <h2>Take What Resonates &bull; Reflection Pad</h2>
+        <textarea id="journalBox" placeholder="Write down what resonated with your spirit today..."></textarea>
+        <button onclick="addEntry()">Save Reflection</button>
+        <div id="entriesContainer"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" onclick="openTab('listen', this)">
 Use code with caution.
-Take What Resonates • Reflection Pad
-
-Save Reflection
-
-
 🎧
 Listen
 
@@ -309,233 +287,3 @@ Breathe
 ⭐
 Saved & Notes
 
-const BASE = "https://d395xot9dm10yg.cloudfront.net";
-const tracks = [
-{ id: 0, title: "Welcome & Sacred Opening", cat: "grounding", desc: "Center your energy before listening", file: "greeting.mp3" },
-{ id: 1, title: "Main Character Alignment", cat: "worth", desc: "Reclaim your focus and personal power", file: "affirmation_01.mp3" },
-{ id: 2, title: "Sacred Energy Protection", cat: "protection", desc: "Release what does not belong to you", file: "affirmation_02.mp3" },
-{ id: 3, title: "Deep Nervous System Peace", cat: "grounding", desc: "Anchor into stillness and safety", file: "affirmation_03.mp3" },
-{ id: 4, title: "Unshakeable Self-Trust", cat: "worth", desc: "Honor your intuition and discernment", file: "affirmation_04.mp3" },
-{ id: 5, title: "Hermit Mode Restoration", cat: "grounding", desc: "Rest without guilt and recharge", file: "affirmation_05.mp3" },
-{ id: 6, title: "Boundaries Without Apology", cat: "protection", desc: "Protect your peace and emotional space", file: "affirmation_06.mp3" },
-{ id: 7, title: "Healing Out Loud", cat: "worth", desc: "Step forward in authenticity and grace", file: "affirmation_07.mp3" },
-{ id: 8, title: "Clearing Heavy Attachments", cat: "protection", desc: "Detach from noise and spiritual drain", file: "affirmation_08.mp3" },
-{ id: 9, title: "Abundance & Divinely Guided Steps", cat: "worth", desc: "Welcome aligned opportunities", file: "affirmation_09.mp3" },
-{ id: 10, title: "Closing Blessing & Seal", cat: "grounding", desc: "Carry peace with you into your day", file: "goodbye.mp3" }
-];
-let currentIdx = -1;
-let currentFilter = "all";
-let autoNext = false;
-let favorites = JSON.parse(localStorage.getItem("tv_favs") || "[]");
-let notes = JSON.parse(localStorage.getItem("tv_notes") || "[]");
-let stats = JSON.parse(localStorage.getItem("tv_stats") || '{"sessions":0,"streak":1,"lastDay":""}');
-const player = document.getElementById("player");
-const statusText = document.getElementById("statusText");
-const trackSubtitle = document.getElementById("trackSubtitle");
-const trackCategory = document.getElementById("trackCategory");
-const seekBar = document.getElementById("seekBar");
-const curTime = document.getElementById("curTime");
-const durTime = document.getElementById("durTime");
-function updateStreak() {
-const today = new Date().toDateString();
-if (stats.lastDay !== today) {
-const yesterday = new Date(Date.now() - 86400000).toDateString();
-stats.streak = (stats.lastDay === yesterday) ? stats.streak + 1 : 1;
-stats.lastDay = today;
-localStorage.setItem("tv_stats", JSON.stringify(stats));
-}
-document.getElementById("statsPill").textContent = ${stats.sessions} Sessions \u2022 ${stats.streak}d Streak;
-}
-updateStreak();
-function switchTab(tab, btn) {
-document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
-document.getElementById("tab-" + tab).classList.add("active");
-btn.classList.add("active");
-if (tab === "saved") { renderFavorites(); renderNotes(); }
-}
-function setFilter(cat, btn) {
-currentFilter = cat;
-document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-btn.classList.add("active");
-renderTracks();
-}
-function renderTracks() {
-const list = document.getElementById("trackList");
-list.innerHTML = "";
-tracks.filter(t => currentFilter === "all" || t.cat === currentFilter).forEach(t => {
-const isFav = favorites.includes(t.id);
-const row = document.createElement("div");
-row.className = "track-row" + (currentIdx === t.id ? " playing" : "");
-row.innerHTML = <div class="track-info" onclick="playTrack(${t.id})"> <strong>${t.title}</strong> <span>${t.desc}</span> </div> <button class="fav-btn" aria-label="Favorite" onclick="toggleFav(${t.id})">${isFav ? "\u2605" : "\u2606"}</button>;
-list.appendChild(row);
-});
-}
-function renderFavorites() {
-const favList = document.getElementById("favList");
-const saved = tracks.filter(t => favorites.includes(t.id));
-if (!saved.length) {
-favList.innerHTML = 'Tap the star (\u2606) next to any affirmation in Listen to save it here.';
-return;
-}
-favList.innerHTML = "";
-saved.forEach(t => {
-const row = document.createElement("div");
-row.className = "track-row";
-row.innerHTML = <div class="track-info" onclick="playTrack(${t.id}); switchTab('listen', document.querySelectorAll('.nav-item')[0]);"> <strong>${t.title}</strong> <span>${t.desc}</span> </div> <button class="fav-btn" onclick="toggleFav(${t.id}); renderFavorites();">\u2605</button>;
-favList.appendChild(row);
-});
-}
-function toggleFav(id) {
-favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
-localStorage.setItem("tv_favs", JSON.stringify(favorites));
-renderTracks();
-}
-function playTrack(id) {
-currentIdx = id;
-const t = tracks[id];
-player.src = BASE + "/" + t.file;
-trackCategory.textContent = t.cat.toUpperCase();
-statusText.textContent = t.title;
-trackSubtitle.textContent = t.desc;
-renderTracks();
-player.play().catch(() => {
-statusText.textContent = "Tap Play to start: " + t.title;
-});
-}
-function playRandom() {
-const id = Math.floor(Math.random() * 9) + 1;
-playTrack(id);
-}
-function togglePlay() {
-if (currentIdx === -1) return playRandom();
-player.paused ? player.play() : player.pause();
-}
-function toggleAutoNext() {
-autoNext = !autoNext;
-const btn = document.getElementById("autoBtn");
-btn.textContent = "Session Flow: " + (autoNext ? "On" : "Off");
-btn.classList.toggle("pill-active", autoNext);
-}
-function fmt(sec) {
-if (!isFinite(sec)) return "0:00";
-const m = Math.floor(sec / 60);
-const s = Math.floor(sec % 60).toString().padStart(2, "0");
-return ${m}:${s};
-}
-player.addEventListener("timeupdate", () => {
-if (player.duration) {
-seekBar.max = Math.floor(player.duration);
-seekBar.value = Math.floor(player.currentTime);
-curTime.textContent = fmt(player.currentTime);
-durTime.textContent = fmt(player.duration);
-}
-});
-seekBar.addEventListener("input", () => { player.currentTime = seekBar.value; });
-player.addEventListener("ended", () => {
-stats.sessions += 1;
-localStorage.setItem("tv_stats", JSON.stringify(stats));
-updateStreak();
-if (autoNext && currentIdx < tracks.length - 1) {
-playTrack(currentIdx + 1);
-}
-});
-/* 4-7-8 Breathing Timer */
-let breathTarget = 60;
-let breathTimer = null;
-function setBreathDuration(sec, btn) {
-if (breathTimer) toggleBreathing();
-breathTarget = sec;
-document.querySelectorAll("#tab-breathe .controls button").forEach(b => b.classList.remove("pill-active"));
-btn.classList.add("pill-active");
-}
-function toggleBreathing() {
-const circle = document.getElementById("breathCircle");
-const phaseEl = document.getElementById("breathPhase");
-const countEl = document.getElementById("breathCount");
-const btn = document.getElementById("breathBtn");
-if (breathTimer) {
-clearInterval(breathTimer);
-breathTimer = null;
-circle.className = "breath-circle";
-phaseEl.textContent = "Ready";
-countEl.textContent = "Tap Start Below";
-btn.textContent = "Start Calming Reset";
-return;
-}
-let elapsed = 0;
-btn.textContent = "Stop Reset";
-const tick = () => {
-if (elapsed >= breathTarget) {
-clearInterval(breathTimer);
-breathTimer = null;
-circle.className = "breath-circle";
-phaseEl.textContent = "Complete";
-countEl.textContent = "Peace restored";
-btn.textContent = "Start Calming Reset";
-stats.sessions += 1;
-localStorage.setItem("tv_stats", JSON.stringify(stats));
-updateStreak();
-return;
-}
-const cycle = elapsed % 19; // 4 inhale + 7 hold + 8 exhale
-const rem = breathTarget - elapsed;
-if (cycle < 4) {
-circle.className = "breath-circle inhale";
-phaseEl.textContent = Inhale (${4 - cycle}s);
-} else if (cycle < 11) {
-circle.className = "breath-circle hold";
-phaseEl.textContent = Hold (${11 - cycle}s);
-} else {
-circle.className = "breath-circle exhale";
-phaseEl.textContent = Exhale (${19 - cycle}s);
-}
-countEl.textContent = ${rem}s remaining;
-elapsed++;
-};
-tick();
-breathTimer = setInterval(tick, 1000);
-}
-/* Reflection Notes */
-function saveNote() {
-const input = document.getElementById("noteInput");
-const text = input.value.trim();
-if (!text) return;
-notes.unshift({ date: new Date().toLocaleDateString(), text });
-localStorage.setItem("tv_notes", JSON.stringify(notes));
-input.value = "";
-renderNotes();
-}
-function deleteNote(idx) {
-notes.splice(idx, 1);
-localStorage.setItem("tv_notes", JSON.stringify(notes));
-renderNotes();
-}
-function renderNotes() {
-const box = document.getElementById("notesList");
-box.innerHTML = "";
-notes.forEach((n, idx) => {
-const div = document.createElement("div");
-div.className = "note-item";
-div.innerHTML = <div><small>${n.date}</small><p>${n.text.replace(/</g, "&lt;")}</p></div> <button class="secondary" style="padding:4px 9px;font-size:0.75rem;" onclick="deleteNote(${idx})">Delete</button>;
-box.appendChild(div);
-});
-}
-renderTracks();
-if ("serviceWorker" in navigator) {
-navigator.serviceWorker.register("./sw.js").catch(() => {});
-}
-
-
-
-### Exact Deployment Checklist Before Resubmitting
-1. **Replace `index.html` in your `fire-affirmations-app` GitHub repo** and commit the change.
-2. **Bump your cache version in `sw.js`** (e.g., change `v1` to `v2`) so devices and PWABuilder don't pull the old cached page.
-3. **Verify in Incognito** at `https://tiffanylauralee.github.io/fire-affirmations-app/` that you see the 3 bottom tabs (`Listen`, `Breathe`, `Saved & Notes`) and the streak counter at the top.
-4. **Repackage in PWABuilder as Version Code `2`** (keep the same package ID `com.tiffanylauralee.tiffanyvoice` and signing keystore) and upload the new build + fresh screenshots of all three tabs to the Amazon Developer Console.
-
-<FollowUp>
-Would you like me to:
-* **Check your `sw.js` and `manifest.json`** (paste them here so we can verify offline caching and PWA display mode)
-* **Write your Version Code 2 Release Notes & Store Description** (highlighting the interactive 4-7-8 reset, streak tracker, and reflection pad for the Amazon reviewer)
-</FollowUp>
