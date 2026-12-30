@@ -1,13 +1,13 @@
 {
   "id": "/fire-affirmations-app/",
-  "name": "Tiffany Voice: Daily Affirmations",
-  "short_name": "Tiffany Voice",
-  "description": "Guided self-healing affirmations, calming audio, and a 60-second breathing reset.",
+  "name": "Healing Out Loud — The Tiffany Voice Meditation Center",
+  "short_name": "Healing Out Loud",
+  "description": "Created by Tiffany Laura Lee. Original spoken affirmations, offline soundscapes, guided breathing sanctuary, daily peace companion, and reflection journal.",
   "start_url": "/fire-affirmations-app/index.html",
   "scope": "/fire-affirmations-app/",
   "display": "standalone",
-  "background_color": "#1e1b4b",
-  "theme_color": "#1e1b4b",
+  "background_color": "#18092b",
+  "theme_color": "#24103c",
   "orientation": "any",
   "icons": [
     {
