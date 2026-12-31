@@ -1,20 +1,402 @@
-{
-  "id": "/fire-affirmations-app/",
-  "name": "Healing Out Loud — The Tiffany Voice Meditation Center",
-  "short_name": "Healing Out Loud",
-  "description": "Created by Tiffany Laura Lee. Original spoken affirmations, offline soundscapes, guided breathing sanctuary, daily peace companion, and reflection journal.",
-  "start_url": "/fire-affirmations-app/index.html",
-  "scope": "/fire-affirmations-app/",
-  "display": "standalone",
-  "background_color": "#18092b",
-  "theme_color": "#24103c",
-  "orientation": "any",
-  "icons": [
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b18" />
+  <title>Tiffany Voice: Daily Reset</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #181512;
+      --surface: #24201c;
+      --surface-elevated: #2f2a24;
+      --accent: #d98a4e;
+      --accent-soft: rgba(217, 138, 78, 0.16);
+      --text: #f5efe8;
+      --text-muted: #b5aaa0;
+      --border: rgba(255, 255, 255, 0.08);
     }
-  ]
-}
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 78px;
+    }
+
+    header {
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .streak-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(217, 138, 78, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      padding: 20px;
+      max-width: 640px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .category-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+
+    .category-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #181512;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .quote-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .quote-text {
+      font-size: 1.32rem;
+      line-height: 1.55;
+      font-weight: 500;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .quote-reflection {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button.primary, button.secondary {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #181512;
+    }
+
+    button.secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .breath-box {
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .circle-wrap {
+      width: 190px;
+      height: 190px;
+      margin: 18px auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .breath-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent) 0%, rgba(217, 138, 78, 0.25) 100%);
+      transition: transform 4s ease-in-out;
+    }
+
+    .breath-circle.inhale { transform: scale(1.65); transition-duration: 4s; }
+    .breath-circle.hold { transform: scale(1.65); transition-duration: 0.4s; }
+    .breath-circle.exhale { transform: scale(1); transition-duration: 8s; }
+
+    .breath-label {
+      position: absolute;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .breath-sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      min-height: 22px;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 95px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .saved-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .saved-item p {
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .saved-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 30;
+    }
+
+    .toast.show { opacity: 1; }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Tiffany Voice</h1>
+      <p>Turning Pain into Power • Daily Reset</p>
+    </div>
+    <div class="streak-pill" id="sessionCounter">0 Resets</div>
+  </header>
+
+  <main>
+    <section id="tab-affirm" class="tab-panel active">
+      <div class="category-row" id="categoryRow">
+        <button class="chip active" data-cat="All">All Pillars</button>
+        <button class="chip" data-cat="Quiet Strength">Quiet Strength</button>
+        <button class="chip" data-cat="Trust Your Gut">Trust Your Gut</button>
+        <button class="chip" data-cat="Hermit Mode">Hermit Mode</button>
+        <button class="chip" data-cat="Setbacks to Fuel">Setbacks to Fuel</button>
+      </div>
+
+      <div class="card">
+        <span class="quote-tag" id="quoteCat">Quiet Strength</span>
+        <div class="quote-text" id="quoteText">
+          I do not have to explain my boundaries to people committed to misunderstanding my peace.
+        </div>
+        <div class="quote-reflection" id="quotePrompt">
+          Reflection: Where can you protect your energy today without apologizing for it?
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="secondary" id="saveQuoteBtn">Save Affirmation</button>
+        <button class="primary" id="nextQuoteBtn">Next Affirmation</button>
+      </div>
+    </section>
+
+    <section id="tab-breathe" class="tab-panel">
+      <div class="card breath-box">
+        <span class="quote-tag">4-7-8 Nervous System Reset</span>
+        <div class="circle-wrap">
+          <div class="breath-circle" id="breathCircle"></div>
+          <div class="breath-label" id="breathLabel">Ready</div>
+        </div>
+        <div class="breath-sub" id="breathSub">
+          Inhale 4s • Hold 7s • Exhale 8s with gentle audio chimes
+        </div>
+        <button class="primary" id="breathToggleBtn" style="width: 100%;">Start Breath Reset</button>
+      </div>
+    </section>
+
+    <section id="tab-journal" class="tab-panel">
+      <div class="card">
+        <span class="quote-tag">Healing Out Loud • Quick Note</span>
+        <textarea id="journalInput" placeholder="Write what you are releasing or claiming today..."></textarea>
+        <button class="primary" id="saveNoteBtn" style="width: 100%;">Save Reflection Note</button>
+      </div>
+      <div class="section-title">Your Saved Affirmations &amp; Notes</div>
+      <div id="savedList"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <nav>
+    <button class="nav-btn active" data-tab="tab-affirm">
+      <span class="nav-icon">&#10022;</span>
+      <span>Affirm</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-breathe">
+      <span class="nav-icon">&#9678;</span>
+      <span>Breathe</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-journal">
+      <span class="nav-icon">&#9998;</span>
+      <span>Saved</span>
